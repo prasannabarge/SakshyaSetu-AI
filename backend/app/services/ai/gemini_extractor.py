@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Literal
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 
@@ -11,6 +13,48 @@ from app.core.config import Settings
 from app.core.logging import get_logger
 
 logger = get_logger("ai.gemini")
+
+_GOOGLE_API_KEY_PATTERN = re.compile(r"AIza[0-9A-Za-z_-]{8,}")
+_BEARER_PATTERN = re.compile(r"Bearer\s+\S+", re.IGNORECASE)
+_JWT_PATTERN = re.compile(r"eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*")
+_HEADER_OR_PARAM_SECRET_PATTERN = re.compile(
+    r"(x-goog-api-key|authorization|api_key|apikey|key|token)\s*([:=])\s*[^\s,;\"'&]+",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_error_message(
+    raw_message: str | None,
+    *,
+    api_key: str,
+    evidence_text: str,
+) -> str:
+    """Strip credentials, tokens, headers, and evidence snippets from provider messages."""
+    cleaned = (raw_message or "").strip()
+    if not cleaned:
+        return ""
+
+    if api_key:
+        cleaned = cleaned.replace(api_key, "[REDACTED]")
+
+    cleaned = _GOOGLE_API_KEY_PATTERN.sub("[REDACTED]", cleaned)
+    cleaned = _BEARER_PATTERN.sub("Bearer [REDACTED]", cleaned)
+    cleaned = _JWT_PATTERN.sub("[REDACTED_TOKEN]", cleaned)
+    cleaned = _HEADER_OR_PARAM_SECRET_PATTERN.sub(r"\1\2[REDACTED]", cleaned)
+
+    bounded_evidence = evidence_text[:24000].strip()
+    if len(bounded_evidence) >= 6 and bounded_evidence in cleaned:
+        cleaned = cleaned.replace(bounded_evidence, "[REDACTED_EVIDENCE]")
+    if bounded_evidence:
+        for segment in re.split(r"[\r\n]+", bounded_evidence):
+            candidate = segment.strip()
+            if len(candidate) >= 10 and candidate in cleaned:
+                cleaned = cleaned.replace(candidate, "[REDACTED_EVIDENCE]")
+
+    normalized = " ".join(cleaned.split())
+    if len(normalized) > 240:
+        return f"{normalized[:237]}..."
+    return normalized
 
 
 class GeminiExtractedEntity(BaseModel):
@@ -63,6 +107,66 @@ _SYSTEM_PROMPT = (
 )
 
 
+def _extract_provider_error_details(
+    exc: genai_errors.APIError,
+) -> tuple[int | None, str | None, str | None]:
+    http_status = exc.code if isinstance(exc.code, int) else None
+    provider_error_code = str(exc.status) if exc.status else None
+    raw_message = exc.message
+
+    details = getattr(exc, "details", None)
+    if isinstance(details, dict):
+        err_obj = details.get("error") if isinstance(details.get("error"), dict) else details
+        if http_status is None and isinstance(err_obj.get("code"), int):
+            http_status = err_obj["code"]
+        if not provider_error_code and err_obj.get("status"):
+            provider_error_code = str(err_obj["status"])
+        if not raw_message and err_obj.get("message"):
+            raw_message = str(err_obj["message"])
+
+    return http_status, provider_error_code, raw_message or str(exc)
+
+
+def _log_gemini_failure(
+    *,
+    model_name: str,
+    exc: Exception,
+    api_key: str,
+    evidence_text: str,
+) -> tuple[str | None, int | None, str]:
+    exception_type = type(exc).__name__
+    http_status: int | None = None
+    provider_error_code: str | None = None
+    raw_message: str | None = str(exc)
+
+    if isinstance(exc, genai_errors.APIError):
+        http_status, provider_error_code, raw_message = _extract_provider_error_details(exc)
+    else:
+        response_obj = getattr(exc, "response", None)
+        status_code = getattr(response_obj, "status_code", None)
+        if isinstance(status_code, int):
+            http_status = status_code
+
+    sanitized_message = _sanitize_error_message(
+        raw_message,
+        api_key=api_key,
+        evidence_text=evidence_text,
+    )
+    logger.warning(
+        "Gemini request failed safely",
+        extra={
+            "meta": {
+                "model": model_name,
+                "exception_type": exception_type,
+                "http_status": http_status,
+                "provider_error_code": provider_error_code,
+                "sanitized_message": sanitized_message,
+            }
+        },
+    )
+    return provider_error_code, http_status, sanitized_message
+
+
 def extract_with_gemini(
     *,
     settings: Settings,
@@ -76,15 +180,25 @@ def extract_with_gemini(
         return GeminiResult(status="disabled_by_policy")
     if not run_ai:
         return GeminiResult(status="unavailable", error_code="ai_not_requested")
-    if not settings.GEMINI_API_KEY.strip():
+
+    api_key = settings.GEMINI_API_KEY.strip()
+    if not api_key:
         return GeminiResult(
             status="unavailable",
             error_code="missing_gemini_api_key",
             error_message="GEMINI_API_KEY is not configured on the backend server.",
         )
 
+    model_name = settings.GEMINI_MODEL.strip()
+    if not model_name:
+        return GeminiResult(
+            status="unavailable",
+            error_code="missing_gemini_model",
+            error_message="GEMINI_MODEL is not configured on the backend server.",
+        )
+
     try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY.strip())
+        client = genai.Client(api_key=api_key)
         contents: list[object] = []
         if image_bytes and mime_type in {"image/jpeg", "image/png"}:
             contents.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
@@ -100,7 +214,7 @@ def extract_with_gemini(
             )
 
         response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
+            model=model_name,
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=_SYSTEM_PROMPT,
@@ -109,25 +223,73 @@ def extract_with_gemini(
                 temperature=0.0,
             ),
         )
-        print("Actual Gemini Model:", getattr(response, "model_version", "Not provided"))
         raw_json = response.text or ""
         parsed = GeminiExtractionResponse.model_validate(json.loads(raw_json))
         logger.info(
             "Gemini structured extraction completed",
-            extra={"meta": {"entity_count": len(parsed.entities)}},
+            extra={
+                "meta": {
+                    "model": model_name,
+                    "model_version": getattr(response, "model_version", None),
+                    "entity_count": len(parsed.entities),
+                }
+            },
         )
         return GeminiResult(status="completed", payload=parsed)
-    except (ValidationError, json.JSONDecodeError):
-        logger.warning("Gemini response failed schema validation")
+    except (ValidationError, json.JSONDecodeError) as exc:
+        sanitized_message = _sanitize_error_message(
+            str(exc),
+            api_key=api_key,
+            evidence_text=text_content,
+        )
+        logger.warning(
+            "Gemini response failed schema validation",
+            extra={
+                "meta": {
+                    "model": model_name,
+                    "exception_type": type(exc).__name__,
+                    "sanitized_message": sanitized_message,
+                }
+            },
+        )
         return GeminiResult(
             status="failed",
             error_code="invalid_ai_schema",
             error_message="AI output failed strict JSON schema validation.",
         )
-    except Exception:
-        logger.warning("Gemini request failed safely")
+    except genai_errors.APIError as exc:
+        provider_error_code, http_status, sanitized_message = _log_gemini_failure(
+            model_name=model_name,
+            exc=exc,
+            api_key=api_key,
+            evidence_text=text_content,
+        )
+        status_hint = (
+            f"{http_status}/{provider_error_code}"
+            if http_status and provider_error_code
+            else str(http_status or provider_error_code or type(exc).__name__)
+        )
+        public_message = (
+            f"External Gemini API call failed ({status_hint}): {sanitized_message}"
+            if sanitized_message
+            else f"External Gemini API call failed ({status_hint})."
+        )
         return GeminiResult(
             status="failed",
             error_code="ai_provider_error",
-            error_message="External Gemini API call could not be completed.",
+            error_message=public_message[:450],
+        )
+    except Exception as exc:
+        _log_gemini_failure(
+            model_name=model_name,
+            exc=exc,
+            api_key=api_key,
+            evidence_text=text_content,
+        )
+        return GeminiResult(
+            status="failed",
+            error_code="ai_provider_error",
+            error_message=(
+                f"External Gemini API call could not be completed ({type(exc).__name__})."
+            ),
         )

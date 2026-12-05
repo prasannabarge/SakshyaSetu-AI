@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     LOCAL_STORAGE_DIR: str = "./private_storage"
 
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     MAX_UPLOAD_SIZE_MB: int = Field(default=20, ge=1, le=100)
     TEMP_UPLOAD_DIR: str = "./tmp"

@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import logging
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
+from google.genai import errors as genai_errors
 
 from app.core.config import Settings
 from app.services.ai import gemini_extractor
@@ -124,3 +127,116 @@ def test_integrity_detects_tampered_storage_bytes(client: TestClient, isolated_e
     )
     assert verify_resp.status_code == 200
     assert verify_resp.json()["latest_verification"]["verification_status"] == "mismatch"
+
+
+@contextmanager
+def _capture_gemini_logs(caplog):
+    # Attach caplog's handler directly because configure_logging sets propagate=False.
+    gemini_logger = gemini_extractor.logger
+    gemini_logger.addHandler(caplog.handler)
+    try:
+        with caplog.at_level(logging.WARNING, logger="sakshyasetu.ai.gemini"):
+            yield
+    finally:
+        gemini_logger.removeHandler(caplog.handler)
+
+
+def test_gemini_provider_api_error_captures_sanitized_diagnostics(
+    monkeypatch, caplog
+) -> None:
+    fake_secret = "AIzaSyFakeSecretValueForRedactionCheck123"
+    fake_jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signaturepart"
+    evidence_snippet = "Confidential victim note referencing UTR9988776655"
+
+    class _FailingModels:
+        def generate_content(self, **_kwargs):
+            raise genai_errors.ClientError(
+                404,
+                {
+                    "error": {
+                        "code": 404,
+                        "status": "NOT_FOUND",
+                        "message": (
+                            f"Model gemini-2.5-flash not found for key={fake_secret} "
+                            f"Bearer {fake_jwt} x-goog-api-key: {fake_secret} "
+                            f"input: {evidence_snippet}"
+                        ),
+                    }
+                },
+            )
+
+    class _FailingClient:
+        def __init__(self, **_kwargs):
+            self.models = _FailingModels()
+
+    monkeypatch.setattr(gemini_extractor.genai, "Client", _FailingClient)
+
+    settings = _test_settings(fake_secret)
+    assert settings.GEMINI_MODEL == "gemini-3.5-flash-lite"
+
+    with _capture_gemini_logs(caplog):
+        res = gemini_extractor.extract_with_gemini(
+            settings=settings,
+            case_ai_enabled=True,
+            run_ai=True,
+            text_content=evidence_snippet,
+        )
+
+    assert res.status == "failed"
+    assert res.payload is None
+    assert res.error_code == "ai_provider_error"
+    assert res.error_message is not None
+    assert "404/NOT_FOUND" in res.error_message
+    assert fake_secret not in res.error_message
+    assert fake_jwt not in res.error_message
+    assert evidence_snippet not in res.error_message
+
+    matching = [r for r in caplog.records if r.message == "Gemini request failed safely"]
+    assert len(matching) == 1
+    meta = matching[0].meta
+    assert meta["model"] == "gemini-3.5-flash-lite"
+    assert meta["exception_type"] == "ClientError"
+    assert meta["http_status"] == 404
+    assert meta["provider_error_code"] == "NOT_FOUND"
+    assert "Model gemini-2.5-flash not found" in meta["sanitized_message"]
+    assert fake_secret not in meta["sanitized_message"]
+    assert fake_jwt not in meta["sanitized_message"]
+    assert evidence_snippet not in meta["sanitized_message"]
+
+
+def test_gemini_unexpected_exception_fails_safely_without_leaking_details(
+    monkeypatch, caplog
+) -> None:
+    fake_secret = "AIzaSyAnotherSecretValueForUnitTesting999"
+    evidence_snippet = "Sensitive WhatsApp chat +91 90000 11122"
+
+    class _TimeoutModels:
+        def generate_content(self, **_kwargs):
+            raise TimeoutError(f"Socket timeout calling upstream key={fake_secret}")
+
+    class _TimeoutClient:
+        def __init__(self, **_kwargs):
+            self.models = _TimeoutModels()
+
+    monkeypatch.setattr(gemini_extractor.genai, "Client", _TimeoutClient)
+
+    with _capture_gemini_logs(caplog):
+        res = gemini_extractor.extract_with_gemini(
+            settings=_test_settings(fake_secret),
+            case_ai_enabled=True,
+            run_ai=True,
+            text_content=evidence_snippet,
+        )
+
+    assert res.status == "failed"
+    assert res.error_code == "ai_provider_error"
+    assert res.error_message == "External Gemini API call could not be completed (TimeoutError)."
+
+    matching = [r for r in caplog.records if r.message == "Gemini request failed safely"]
+    assert len(matching) == 1
+    meta = matching[0].meta
+    assert meta["exception_type"] == "TimeoutError"
+    assert meta["http_status"] is None
+    assert meta["provider_error_code"] is None
+    assert "[REDACTED]" in meta["sanitized_message"]
+    assert fake_secret not in meta["sanitized_message"]
