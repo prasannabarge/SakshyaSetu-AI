@@ -118,7 +118,12 @@ def generate_case_pdf_report(
     )
 
     story: list[object] = []
-    story.append(Paragraph("SakshyaSetu — Evidence Intelligence &amp; Investigation Support Report", h1))
+    story.append(
+        Paragraph(
+            "SakshyaSetu — Evidence Intelligence &amp; Investigation Support Report",
+            h1,
+        )
+    )
     story.append(
         Paragraph(
             f"<b>Report Title:</b> {_esc(title)}<br/>"
@@ -139,7 +144,8 @@ def generate_case_pdf_report(
             "solely for investigation support and does <b>not</b> determine legal guilt, prove "
             "fraud, or replace law enforcement or certified forensic examination.<br/>"
             "• <b>SHA-256 Integrity:</b> Confirms whether stored file bytes match the recorded "
-            "intake digest; it does not prove pre-intake authenticity or truthfulness of claims.<br/>"
+            "intake digest; it does not prove pre-intake authenticity or truthfulness of "
+            "claims.<br/>"
             "• <b>Provenance Distinction:</b> Deterministic rule extractions are separated from "
             "uncalibrated Gemini AI suggestions and human investigator verification states.",
             body,
@@ -184,7 +190,9 @@ def generate_case_pdf_report(
     # Extracted Entities
     story.append(Paragraph(f"4. Extracted Entities ({len(entities)})", h2))
     if entities:
-        ent_rows = [["Type", "Normalized Value", "Source Ref", "Method / Validation", "Verification"]]
+        ent_rows = [
+            ["Type", "Normalized Value", "Source Ref", "Method / Validation", "Verification"]
+        ]
         for ent in entities[:80]:
             ent_rows.append(
                 [
