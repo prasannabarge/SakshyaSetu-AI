@@ -1,0 +1,138 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bg-grid-tech {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .bg-dot-tech {
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .neon-frame {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(59, 130, 246, 0.35) 0%,
+      rgba(139, 92, 246, 0.35) 50%,
+      rgba(34, 211, 238, 0.35) 100%
+    );
+    padding: 1px;
+  }
+
+  .glow-orb-blue {
+    background: radial-gradient(circle, var(--glow-blue) 0%, transparent 70%);
+  }
+
+  .glow-orb-violet {
+    background: radial-gradient(circle, var(--glow-violet) 0%, transparent 70%);
+  }
+
+  .glow-orb-cyan {
+    background: radial-gradient(circle, var(--glow-cyan) 0%, transparent 70%);
+  }
+}
+
+@keyframes pulse-beam {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateX(-10%);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(10%);
+  }
+}
+
+.animate-pulse-beam {
+  animation: pulse-beam 4.5s ease-in-out infinite;
+}
+
+/* Theme-aware React Flow controls & minimap */
+.react-flow__controls {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-default) !important;
+  fill: var(--ink-secondary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-surface-subtle) !important;
+}
+
+.react-flow__minimap {
+  background: var(--bg-void) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+}
+
+.react-flow__edge-textbg {
+  fill: var(--bg-surface) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,66 @@
+name: SakshyaSetu CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Lint & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint with Ruff
+        run: ruff check .
+      - name: Run pytest suite
+        env:
+          APP_ENV: test
+          APP_SECRET_KEY: ci-test-secret-key-at-least-32-characters-long
+          DATABASE_URL: sqlite:///./test_ci.db
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_ANON_KEY: ci-anon-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: ci-service-role-placeholder
+          SUPABASE_JWT_SECRET: ci-jwt-secret-placeholder-minimum-32-chars
+          USE_LOCAL_PRIVATE_STORAGE: 'true'
+          CORS_ORIGINS: http://localhost:5173
+        run: pytest -v
+
+  frontend:
+    name: Frontend Lint, Build & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: TypeScript & Vite build
+        env:
+          VITE_API_BASE_URL: http://localhost:8000/api/v1
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-anon-placeholder
+        run: npm run build
+      - name: Run Vitest suite
+        run: npm test

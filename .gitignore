@@ -1,0 +1,79 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+credentials/
+private/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# IDE and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime and logs
+*.log
+logs/
+tmp/
+temp/
+*.pid
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+backups/
+database_backups/
+
+# User evidence and uploaded files (anchored so source folders like app/services/reports/ and pages/evidence/ are tracked)
+/uploads/
+/evidence/
+/user_uploads/
+/private_uploads/
+/generated_reports/
+/reports/
+/backend/uploads/
+/backend/evidence/
+/backend/private_storage/
+/backend/generated_reports/
+/backend/reports/
+/backend/tmp/
+*.har
+
+# Testing and generated artifacts
+test-results/
+playwright-report/
+htmlcov/
+artifacts/
+.cache/

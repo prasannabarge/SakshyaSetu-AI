@@ -1,0 +1,160 @@
+:root,
+:root[data-theme='dark'] {
+  /* Dark Neon SaaS Theme (Default) — Deep Midnight Navy + Electric Blue / Violet / Cyan */
+  --bg-void: #040814;
+  --bg-canvas: #060B1A;
+  --bg-surface: #0B1226;
+  --bg-elevated: #101A36;
+  --bg-subtle: rgba(148, 163, 184, 0.06);
+  --bg-muted: rgba(148, 163, 184, 0.14);
+  --bg-header: rgba(4, 8, 20, 0.78);
+  --bg-sidebar: #050917;
+
+  /* Ink & Contrast */
+  --ink-primary: #F8FAFC;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #8B9BB4;
+  --ink-subtle: #64748B;
+
+  /* Borders & Luminous Edge Treatments */
+  --border-default: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-glow: rgba(99, 102, 241, 0.55);
+
+  /* Electric Blue, Indigo, Violet, & Cyan Accents */
+  --accent-primary: #3B82F6;
+  --accent-hover: #2563EB;
+  --accent-bright: #60A5FA;
+  --accent-subtle: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.34);
+
+  --neon-violet: #8B5CF6;
+  --neon-violet-subtle: rgba(139, 92, 246, 0.14);
+  --neon-violet-border: rgba(167, 139, 250, 0.34);
+
+  --teal-primary: #22D3EE;
+  --teal-bright: #2DD4BF;
+  --teal-subtle: rgba(34, 211, 238, 0.12);
+  --teal-border: rgba(45, 212, 191, 0.34);
+
+  /* Semantic Status Palette (Dark Neon) */
+  --status-verified: #34D399;
+  --status-verified-bg: rgba(16, 185, 129, 0.13);
+  --status-verified-border: rgba(52, 211, 153, 0.32);
+
+  --status-warning: #FBBF24;
+  --status-warning-bg: rgba(245, 158, 11, 0.13);
+  --status-warning-border: rgba(251, 191, 36, 0.32);
+
+  --status-danger: #F87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-danger-border: rgba(248, 113, 113, 0.34);
+
+  --status-info: #38BDF8;
+  --status-info-bg: rgba(14, 165, 233, 0.13);
+  --status-info-border: rgba(56, 189, 248, 0.32);
+
+  /* Atmospheric Grid & Shadows */
+  --grid-line: rgba(99, 102, 241, 0.085);
+  --dot-color: rgba(148, 163, 184, 0.16);
+  --glow-blue: rgba(59, 130, 246, 0.22);
+  --glow-violet: rgba(139, 92, 246, 0.20);
+  --glow-cyan: rgba(34, 211, 238, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.45);
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 8px 28px -8px rgba(2, 6, 23, 0.65);
+  --shadow-card-hover:
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 16px 38px -10px rgba(2, 6, 23, 0.8),
+    0 0 28px -8px rgba(59, 130, 246, 0.35);
+  --shadow-elevated:
+    0 24px 64px -16px rgba(2, 6, 23, 0.85),
+    0 0 42px -12px rgba(99, 102, 241, 0.32);
+
+  /* Fluid Responsive Typography Scale (clamp) */
+  --text-hero: clamp(2.45rem, 4.1vw + 0.9rem, 4.35rem);
+  --text-page: clamp(1.8rem, 1.5vw + 1.15rem, 2.35rem);
+  --text-section: clamp(1.65rem, 1.4vw + 1.05rem, 2.2rem);
+  --text-card: clamp(1.18rem, 0.45vw + 1rem, 1.38rem);
+  --text-body: clamp(1rem, 0.12vw + 0.96rem, 1.08rem);
+  --text-nav: 0.9375rem;
+  --text-support: 0.96rem;
+  --text-label: 0.875rem;
+  --text-meta: 0.8125rem;
+}
+
+:root[data-theme='light'] {
+  /* Cool Slate-Navy Light Alternative — Cohesive Hierarchy & Subtle Luminous Accents */
+  --bg-void: #E6ECF7;
+  --bg-canvas: #EFF3FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F7FAFF;
+  --bg-subtle: #E8EEF8;
+  --bg-muted: #DCE4F2;
+  --bg-header: rgba(244, 247, 252, 0.84);
+  --bg-sidebar: #F6F9FE;
+
+  /* Ink & Contrast */
+  --ink-primary: #091024;
+  --ink-secondary: #2B3952;
+  --ink-muted: #52637E;
+  --ink-subtle: #7B8BA6;
+
+  /* Borders */
+  --border-default: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --border-glow: rgba(37, 99, 235, 0.38);
+
+  /* Coordinated Indigo, Cobalt, Violet & Teal */
+  --accent-primary: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-bright: #3B82F6;
+  --accent-subtle: rgba(37, 99, 235, 0.10);
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  --neon-violet: #7C3AED;
+  --neon-violet-subtle: rgba(124, 58, 237, 0.09);
+  --neon-violet-border: rgba(124, 58, 237, 0.25);
+
+  --teal-primary: #0891B2;
+  --teal-bright: #0D9488;
+  --teal-subtle: rgba(8, 145, 178, 0.10);
+  --teal-border: rgba(8, 145, 178, 0.26);
+
+  /* Semantic Status Palette (Light) */
+  --status-verified: #047857;
+  --status-verified-bg: #ECFDF5;
+  --status-verified-border: #A7F3D0;
+
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: #FDE68A;
+
+  --status-danger: #B91C1C;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: #FECACA;
+
+  --status-info: #0369A1;
+  --status-info-bg: #F0F9FF;
+  --status-info-border: #BAE6FD;
+
+  /* Atmospheric Grid & Shadows */
+  --grid-line: rgba(37, 99, 235, 0.065);
+  --dot-color: rgba(15, 23, 42, 0.09);
+  --glow-blue: rgba(37, 99, 235, 0.12);
+  --glow-violet: rgba(124, 58, 237, 0.10);
+  --glow-cyan: rgba(8, 145, 178, 0.10);
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -8px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover:
+    0 12px 32px -8px rgba(37, 99, 235, 0.14),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-elevated:
+    0 24px 56px -14px rgba(15, 23, 42, 0.14),
+    0 0 32px -12px rgba(99, 102, 241, 0.14);
+}

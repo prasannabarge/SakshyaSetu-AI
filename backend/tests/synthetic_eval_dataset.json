@@ -1,0 +1,94 @@
+{
+  "dataset_name": "sakshyasetu_synthetic_cyber_fraud_v1",
+  "notes": "100% synthetic fictional test cases using RFC 2606 .example domains and synthetic 90000-series numbers.",
+  "samples": [
+    {
+      "id": "SYNTH-001",
+      "category": "whatsapp_chat",
+      "text": "[14/03/2026, 10:15:00 AM] Support Desk: Your parcel refund of Rs. 2,500 is pending. Send verification to merchant.verify@okicici or call +91 90000 11111.\n[14/03/2026, 10:18:00 AM] Victim: I sent INR 2500 via UTR: UTR407312349876 on https://parcel-verify.example.com/?utm_source=wa\n[14/03/2026, 10:21:00 AM] Support Desk: Confirm again on 09000011111 or email help@parcel-verify.example.com",
+      "expected_entities": [
+        {"entity_type": "person_name", "raw_value": "Support Desk", "normalized_value": "support desk"},
+        {"entity_type": "person_name", "raw_value": "Victim", "normalized_value": "victim"},
+        {"entity_type": "amount", "raw_value": "Rs. 2,500", "normalized_value": "INR 2500.00"},
+        {"entity_type": "upi_id", "raw_value": "merchant.verify@okicici", "normalized_value": "merchant.verify@okicici"},
+        {"entity_type": "phone", "raw_value": "+91 90000 11111", "normalized_value": "+919000011111"},
+        {"entity_type": "transaction_id", "raw_value": "UTR407312349876", "normalized_value": "UTR407312349876"},
+        {"entity_type": "url", "raw_value": "https://parcel-verify.example.com/?utm_source=wa", "normalized_value": "https://parcel-verify.example.com"},
+        {"entity_type": "email", "raw_value": "help@parcel-verify.example.com", "normalized_value": "help@parcel-verify.example.com"}
+      ],
+      "expected_dated_count": 3,
+      "expected_cooccurrence_pairs": [
+        ["phone:+919000011111", "upi_id:merchant.verify@okicici"],
+        ["amount:INR 2500.00", "transaction_id:UTR407312349876"]
+      ],
+      "expected_duplicate_values": ["+919000011111"]
+    },
+    {
+      "id": "SYNTH-002",
+      "category": "sms",
+      "text": "15/03/2026, 09:05 am - Alert: Rs. 15,000 debited to pay.assist@ybl Ref: TXN9988776655. Call 9000022222 if unauthorized or visit https://bank-kyc-check.example.org/login",
+      "expected_entities": [
+        {"entity_type": "amount", "raw_value": "Rs. 15,000", "normalized_value": "INR 15000.00"},
+        {"entity_type": "upi_id", "raw_value": "pay.assist@ybl", "normalized_value": "pay.assist@ybl"},
+        {"entity_type": "transaction_id", "raw_value": "TXN9988776655", "normalized_value": "TXN9988776655"},
+        {"entity_type": "phone", "raw_value": "9000022222", "normalized_value": "+919000022222"},
+        {"entity_type": "url", "raw_value": "https://bank-kyc-check.example.org/login", "normalized_value": "https://bank-kyc-check.example.org/login"}
+      ],
+      "expected_dated_count": 1,
+      "expected_cooccurrence_pairs": [
+        ["amount:INR 15000.00", "upi_id:pay.assist@ybl"]
+      ],
+      "expected_duplicate_values": []
+    },
+    {
+      "id": "SYNTH-003",
+      "category": "email",
+      "text": "2026-03-16T11:30:00Z - From: Billing Portal: Please clear invoice of USD 450.00 to A/C 998877665544 (IFSC SBIN0001234) or contact billing@invoice-desk.example.net and +91-90000-33333.",
+      "expected_entities": [
+        {"entity_type": "person_name", "raw_value": "From: Billing Portal", "normalized_value": "from: billing portal"},
+        {"entity_type": "amount", "raw_value": "USD 450.00", "normalized_value": "USD 450.00"},
+        {"entity_type": "bank_account", "raw_value": "998877665544", "normalized_value": "998877665544"},
+        {"entity_type": "ifsc", "raw_value": "SBIN0001234", "normalized_value": "SBIN0001234"},
+        {"entity_type": "email", "raw_value": "billing@invoice-desk.example.net", "normalized_value": "billing@invoice-desk.example.net"},
+        {"entity_type": "phone", "raw_value": "+91-90000-33333", "normalized_value": "+919000033333"}
+      ],
+      "expected_dated_count": 1,
+      "expected_cooccurrence_pairs": [
+        ["bank_account:998877665544", "ifsc:SBIN0001234"]
+      ],
+      "expected_duplicate_values": []
+    },
+    {
+      "id": "SYNTH-004",
+      "category": "payment_receipt",
+      "text": "Undated receipt excerpt: Paid ₹1,299.50 to fastpay@paytm UTR: 607411223344. Beneficiary account A/C XXXX5544.",
+      "expected_entities": [
+        {"entity_type": "amount", "raw_value": "₹1,299.50", "normalized_value": "INR 1299.50"},
+        {"entity_type": "upi_id", "raw_value": "fastpay@paytm", "normalized_value": "fastpay@paytm"},
+        {"entity_type": "transaction_id", "raw_value": "607411223344", "normalized_value": "607411223344"},
+        {"entity_type": "bank_account", "raw_value": "XXXX5544", "normalized_value": "MASKED-5544"}
+      ],
+      "expected_dated_count": 0,
+      "expected_cooccurrence_pairs": [
+        ["amount:INR 1299.50", "upi_id:fastpay@paytm"]
+      ],
+      "expected_duplicate_values": []
+    },
+    {
+      "id": "SYNTH-005",
+      "category": "whatsapp_chat",
+      "text": "04/05/2026, 14:22 - Agent Priya: Send Rs. 999 to priya.agent@oksbi\n04/05/2026, 14:25 - Agent Priya: Or try priya.agent@oksbi via https://bonus-task.example.com/claim?fbclid=123",
+      "expected_entities": [
+        {"entity_type": "person_name", "raw_value": "Agent Priya", "normalized_value": "agent priya"},
+        {"entity_type": "amount", "raw_value": "Rs. 999", "normalized_value": "INR 999.00"},
+        {"entity_type": "upi_id", "raw_value": "priya.agent@oksbi", "normalized_value": "priya.agent@oksbi"},
+        {"entity_type": "url", "raw_value": "https://bonus-task.example.com/claim?fbclid=123", "normalized_value": "https://bonus-task.example.com/claim"}
+      ],
+      "expected_dated_count": 2,
+      "expected_cooccurrence_pairs": [
+        ["amount:INR 999.00", "upi_id:priya.agent@oksbi"]
+      ],
+      "expected_duplicate_values": ["agent priya", "priya.agent@oksbi"]
+    }
+  ]
+}

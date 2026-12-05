@@ -1,0 +1,32 @@
+# Core web framework
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.10.0,<3.0.0
+pydantic-settings>=2.7.0,<3.0.0
+python-multipart>=0.0.20,<1.0.0
+python-dotenv>=1.0.1,<2.0.0
+
+# Database and migrations
+sqlalchemy>=2.0.36,<3.0.0
+psycopg[binary]>=3.2.4,<4.0.0
+alembic>=1.14.0,<2.0.0
+
+# HTTP client & JWT verification (Supabase Auth + Storage)
+httpx>=0.28.0,<1.0.0
+PyJWT[crypto]>=2.10.0,<3.0.0
+
+# AI & Structured Extraction
+google-genai>=1.0.0,<2.0.0
+
+# Evidence processing, graph, imaging, and PDF reports
+# Note: PyMuPDF is licensed under AGPL-3.0 (commercial license required for proprietary redistribution).
+pymupdf>=1.25.0,<2.0.0
+pillow>=11.1.0,<12.0.0
+pytesseract>=0.3.13,<1.0.0
+networkx>=3.4.2,<4.0.0
+reportlab>=4.2.5,<5.0.0
+
+# Testing and code quality
+pytest>=8.3.4,<9.0.0
+pytest-cov>=6.0.0,<7.0.0
+ruff>=0.9.0,<1.0.0
