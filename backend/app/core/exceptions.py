@@ -28,6 +28,15 @@ class AuthenticationError(SakshyaSetuError):
         super().__init__(message, code=code, status_code=401)
 
 
+class AuthenticationServiceError(SakshyaSetuError):
+    def __init__(
+        self,
+        message: str = "Authentication verification service is temporarily unavailable",
+        code: str = "auth_service_unavailable",
+    ) -> None:
+        super().__init__(message, code=code, status_code=503)
+
+
 class AuthorizationError(SakshyaSetuError):
     def __init__(
         self, message: str = "You do not have access to this resource", code: str = "forbidden"

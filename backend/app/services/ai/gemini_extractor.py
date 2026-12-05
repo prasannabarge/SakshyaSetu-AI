@@ -109,6 +109,7 @@ def extract_with_gemini(
                 temperature=0.0,
             ),
         )
+        print("Actual Gemini Model:", getattr(response, "model_version", "Not provided"))
         raw_json = response.text or ""
         parsed = GeminiExtractionResponse.model_validate(json.loads(raw_json))
         logger.info(
